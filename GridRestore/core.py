@@ -45,7 +45,21 @@ def build_index(records, key):
     Example: records with ids A, B, A  ->  ({"A": ..., "B": ...}, ["A"])
     Target: expected O(n) time.
     """
-    raise NotImplementedError("Part 1: build_index")
+    index = {}          # dictionary used to store unique records
+    duplicates = []     # used to store dup ids
+
+    # loop thru all records and store id
+    for record in records:
+        value = record[key]
+
+        # if id already stored then dup and mark
+        if value in index:
+            duplicates.append(value)
+        # else store in index dictionary
+        else:
+            index[value] = record
+        
+    return index, duplicates 
 
 
 # =====================================================================
@@ -61,7 +75,36 @@ def merge_sort(items, key=lambda x: x):
               (when the keys are equal, take from the LEFT half -> stable)
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 2: merge_sort")
+    # base case
+    if len(items) <= 1:
+        return items[:]
+    
+    # divide list
+    mid = len(items) // 2
+
+    # split and use recursion to sort each half
+    left = merge_sort(items[:mid], key)
+    right = merge_sort(items[mid:], key)
+
+    result = []
+    i = 0
+    j = 0
+
+    while i < len(left) and j < len(right):
+
+        # merge sored halves, if both are same then element from left half goes first
+        if key(left[i]) <= key(right[j]):
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    
+    # add remaining elements, if one half runs out of elements add from other half pretty much
+    result.extend(left[i:])
+    result.extend(right[j:])
+
+    return result
 
 
 def lower_bound(sorted_items, target, key=lambda x: x):
@@ -73,7 +116,18 @@ def lower_bound(sorted_items, target, key=lambda x: x):
     Example: [1, 3, 3, 5, 9] with target 3 -> 1,  target 4 -> 3,  target 10 -> 5
     Target: O(log n).  Keep two pointers lo, hi and halve the range each step.
     """
-    raise NotImplementedError("Part 2: lower_bound")
+    left = 0
+    right = len(sorted_items)
+
+    while left < right:
+        mid = (left + right) //2
+
+        if key(sorted_items[mid]) < target:
+            left = mid + 1
+        else:
+            right = mid
+
+    return left
 
 
 # =====================================================================
@@ -98,19 +152,72 @@ class MinHeap:
 
     def push(self, priority, item):
         """Add an item. Append at the end, then 'bubble up'. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.push")
+        # add to end of list and swap it with its parent until it reaches the correct spot "Bubble up"
+        self._a.append((priority, self._count, item))
+        
+        self._count += 1
+
+        i = len(self._a) - 1
+
+        while i > 0:
+            parent = (i - 1) //2
+
+            if self._a[i] < self._a[parent]:
+                self._a[i], self._a[parent] = self._a[parent], self._a[i]
+                i = parent
+            else:
+                break
 
     def peek(self):
         """Return (priority, item) with the smallest priority without removing it.
         Raise IndexError if the heap is empty. O(1)."""
-        raise NotImplementedError("Part 3: MinHeap.peek")
+        # view the smallest item
+        if len(self._a) == 0:
+            raise IndexError("Heap is empty")
+        
+        priority, counter, item = self._a[0]
+
+        return priority, item
 
     def pop(self):
         """Remove and return (priority, item) with the smallest priority.
         Move the last entry to the top, then 'bubble down'.
         Raise IndexError if the heap is empty. O(log n)."""
-        raise NotImplementedError("Part 3: MinHeap.pop")
+        if len(self._a) == 0:
+            raise IndexError("Heap is empty")
+        
+        # save the smallest element "root"
+        priority, counter, item = self._a[0]
 
+        # replace the root with last element, ex 2,3,7,9,8 -> 8,3,7,9
+        last = self._a.pop()
+
+        if len(self._a) > 0:
+            self._a[0] = last
+            i = 0
+
+            # find the children
+            while True:
+                left = 2 * i + 1
+                right = 2 * i + 2
+                smallest = i
+
+                # compare the left child
+                if left < len(self._a) and self._a[left] < self._a[smallest]:
+                    smallest = left
+
+                # compare the right child
+                if right < len(self._a) and self._a[right] < self._a[smallest]:
+                    smallest = right
+
+                # check if we need to swap if the parent is already smallest then continue
+                if smallest == i:
+                    break
+
+                self._a[i], self._a[smallest] = self._a[smallest], self._a[i]
+                i = smallest
+
+        return priority, item
 
 # =====================================================================
 # PART 4 - Greedy                                               (Week 5)
