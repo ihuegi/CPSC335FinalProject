@@ -62,7 +62,13 @@ In 2-3 sentences: why can't we use brute force for 50 stops?
 
 8. Limitations
 
-Two limitations of your app or of the simulated data.
+- **Single-edge failure modeling:** The BFS check blocks a single edge, so it cannot model multiple power lines failing simultaneously.
+- **Fixed drive times:** Drive times are fixed, which supports consistent modeling but is less accurate in real-world conditions.
+- **Unaccounted travel time in scheduling:** Travel time between repair sites in parts 4 and 5 is not factored into shift length.
+- **DP capacity sensitivity:** `dp_select` runs in `O(n × capacity)`, so it works well for small integer shift lengths but slows down significantly with large capacities or fractional hours.
+- **Single outage per meter ID:** The index maps each meter ID to a single record, so a second legitimate outage for the same meter would be skipped.
+- **No real-time tracking:** The system does not track live updates or real-time conditions.
+- **Site-type priority dominance:** Site type overrides other factors—including affected people count—in part 3, which can produce unbalanced prioritizations.
 
 9. Contributions
 
