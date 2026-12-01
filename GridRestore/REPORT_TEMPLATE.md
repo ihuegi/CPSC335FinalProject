@@ -1,51 +1,71 @@
-# CPSC 335 Final Project Report
+CPSC 335 Final Project Report
+Export this file as a PDF named Report_<GridRestore>_<Rojas>_<Price>.pdf and submit it on Canvas.
 
-Export this file as a PDF named `Report_<Theme>_<LastName1>_<LastName2>.pdf` and submit it on Canvas.
+1. Team and project
+Project option: GridRestore
 
-## 1. Team and project
-- Project option: GridRestore / ShipSmart / BloodLink
-- Student A (Parts 1, 2, 3, 7):
-- Student B (Parts 4, 5, 6):
-- Why we chose this project (2-3 sentences):
+Student A (Parts 1, 2, 3, 8): Diego Rojas
 
-## 2. Links
-- Live app (Streamlit Community Cloud): https://
-- GitHub repository: https://
+Student B (Parts 4, 5, 6, 7): Steven Price
 
-## 3. Self-check result
-Paste a screenshot of `python check_project.py` (the summary lines).
+Why we chose this project : We chose GridRestore it shows how algoritms can be applied to real world problems, like restoring power after a windstorm. This project helped us by looking at how different algoritms can improve resource allocation, route planning and decision making.
 
-## 4. Big-O table
-| Part | Function | Time complexity | One sentence: why |
-|---|---|---|---|
-| 1 | build_index | | |
-| 2 | merge_sort | | |
-| 2 | lower_bound | | |
-| 3 | MinHeap.push / pop | | |
-| 4 | greedy_select | | |
-| 5 | dp_select | | |
-| 6 | bfs_reachable | | |
-| 6 | dijkstra | | |
-| 6 | mst_kruskal | | |
-| 7 | kmp_search | | |
-| 8 | tour_brute_force | | |
-| 8 | tour_heuristic | | |
+2. Links
+Live app (Streamlit Community Cloud): https://
+GitHub repository: https://github.com/ihuegi/CPSC335FinalProject
 
-## 5. Doubling test (Speed report tab)
-Run the doubling test for TWO functions. For each, paste the table (or a screenshot) and answer:
-- What ratio do you see when n doubles?
-- Does it match your Big-O? If not, why might that be?
+4. Self-check result
+Paste a screenshot of python check_project.py (the summary lines).
 
-## 6. Greedy vs dynamic programming
-Using your app, describe one setting where greedy loses to DP. Give the numbers from both, and explain in your own words why greedy's choice was worse.
+5. Big-O table
 
-## 7. The NP-hard part
-- Up to how many stops does brute force finish in under 5 seconds on your laptop?
-- In one example, how far was the heuristic from the exact answer?
-- In 2-3 sentences: why can't we use brute force for 50 stops?
+| Part | Function | Time Complexity | One Sentence: Why |
+| :--- | :--- | :--- | :--- |
+| 1 | `build_index` | `O(n)` expected | Visits each record once using dictionary lookups. |
+| 2 | `merge_sort` | `O(n log n)` | Uses recursion to divide the list and merges sorted halves. |
+| 2 | `lower_bound` | `O(log n)` | Eliminates half of the search space each iteration. |
+| 3 | `MinHeap.push` / `pop` | `O(log n)` | Moves an element up or down the height of the heap. |
+| 4 | `greedy_select` | `O(n log n)` | Sorting the items by value-to-weight ratio with merge sort dominates. |
+| 5 | `dp_select` | `O(n * capacity)` | Fills one table cell per item and capacity. |
+| 6 | `bfs_reachable` | `O(V + E)` | Each node and edge is visited once. |
+| 6 | `dijkstra` | `O((V + E) log V)` | Heap operations cost logarithmic time per edge. |
+| 6 | `mst_kruskal` | `O(E log E)` | Sorting edges dominates. |
+| 7 | `kmp_search` | `O(n + m)` | The text pointer never moves backward. |
+| 8 | `tour_brute_force` | `O(n * n!)` | Looks at every permutation and calculates its cost. |
+| 8 | `tour_heuristic` | `O(k * n^3)` | Evaluates possible segment reversals over `k` passes. |
 
-## 8. Limitations
+**Run the doubling test for TWO functions. For each, paste the table (or a screenshot) and answer:**
+
+**What ratio do you see when n doubles?**
+
+Merge Sort: The doubling ratio averaged around 2.01. Most of the ratios were a little above 2. Except when input was increased from 4,000 to 8,000
+
+(Remove once added)
+
+**Does it match your Big-O? If not, why might that be?**
+
+Merge Sort: The results are consistent with merge sorts O(nlogn) time complexity. When input size dbls, exceution time will double. The results can vary prob bc of other things running in the background or differences in cpu performance during testing.
+
+(Remove once added)
+
+6. Greedy vs dynamic programming
+
+DP beats greedy here because greedy picks outages one at a time by points per hour and never reconsiders, so its early picks can use up the 5 hour shift in a way that leaves hours idle or blocks a better pairing. DP, through the best[i][c] table, compares skipping and taking every item at every capacity so it always finds the true maximum. With 27 candidates there were enough outages that could be combined within the shift for greedy's ordering to go wrong, which cost it 297 points (1174 vs. 1471). 
+
+7. The NP-hard part
+
+Up to how many stops does brute force finish in under 5 seconds on your laptop?
+
+In one example, how far was the heuristic from the exact answer?
+
+In 2-3 sentences: why can't we use brute force for 50 stops?
+
+8. Limitations
+
 Two limitations of your app or of the simulated data.
 
-## 9. Contributions
-Each student writes 2-3 sentences on what they built and tested.
+9. Contributions
+
+Diego: worked on functions 1-3 and also 8. This included hash tables, merge sort, binary search and min heap algoritms. Worked on the string matching and traveling salesman algo too.
+
+Steven: I implemented parts 4 - 7 primarily. I implemented a greedy algorithm that ranks items by value to weight ratio in part 4 that chose the locally best choice. In part 5 I implemented a dynamic programming algorithm to tackle the same problem as in part 4 wherein the goal was to pick the set of outages that earns the most restoration points without going over the shift length similar to the knapsack problem. In part 6 I implemented three graph algorithms, Dijkstra, MST, and BFS to find the shortest routes to each neighborhood from the main substation, find the cheapest set of power lines that keeps every neighborhood connected to the substation, and to find which lines (if cut) would result in cutting off power to a neighborhood. In part 7 I implemented a KMP algorithm to scan incoming customer texts for danger words, so that dangerous outages get higher priority.
