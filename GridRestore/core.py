@@ -537,13 +537,13 @@ def tour_heuristic(start, stops, dist):
                         + order[j + 1:]
                     )
                 
-                # check if new route is better. ex if original route cost 60 and reversed cost 50 then update new route
-                new_cost = tour_cost(new_order, dist)
+                    # check if new route is better. ex if original route cost 60 and reversed cost 50 then update new route
+                    new_cost = tour_cost(new_order, dist)
 
-                if new_cost < best_cost:
-                    order = new_cost
-                    best_cost = new_cost
-                    improved = True
+                    if new_cost < best_cost:
+                        order = new_order
+                        best_cost = new_cost
+                        improved = True
 
     return order, best_cost
 
