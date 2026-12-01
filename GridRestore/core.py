@@ -468,7 +468,24 @@ def tour_brute_force(start, stops, dist):
     (do not repeat start at the end). If stops is empty return ([start], 0).
     Target: O(n!) - only for about 9 stops or fewer.
     """
-    raise NotImplementedError("Part 8: tour_brute_force")
+    # edge case, if no stops then stat at start location = zero travel cost
+    if not stops:
+        return [start], 0
+
+    best_order = []
+    best_cost = float("inf")        # intitalize to infinity 
+
+    # generate every possible order
+    for perm in permutations(stops):
+        order = [start] + list(perm)
+        cost = tour_cost(order, dist)       # calc travel cost
+
+        # updare best tour
+        if cost < best_cost:
+            best_cost = cost
+            best_order = order
+
+    return best_order, best_cost
 
 
 def tour_heuristic(start, stops, dist):
@@ -480,7 +497,58 @@ def tour_heuristic(start, stops, dist):
        reversal helps
     Return (order, cost) in the same format as tour_brute_force.
     """
-    raise NotImplementedError("Part 8: tour_heuristic")
+    # edge case, if no stops then stat at start location = zero travel cost
+    if not stops:
+        return [start], 0
+    
+    # initialize variables
+    order = [start]
+    unvisited = list(stops)     # use this to create a copy so og doesnt get modified
+    current = start
+
+    # Nearest Neighbor, as long as there are nearest stops then continue building route
+    while unvisited:
+        closest = unvisited[0]
+
+        # assume first unvisited stop is closest
+        for stops in unvisited:
+            if dist[current][stops] < dist[current][closest]:
+                closest = stops
+
+        # update the variable 
+        order.append(closest)
+        unvisited.remove(closest)
+        current = closest
+
+        # 2 opt imporvement - calc the cost of the route made by nearest neigbor
+        best_cost = tour_cost(order, dist)
+        improved = True                     # set to true so it runs at least once
+
+        while improved:
+            improved = False        # assume no improvements are found, once they are switch to True
+
+            # check segments to reverse
+            for i in range(1, len(order) - 1):
+                for j in range(i + 1, len(order)):
+                    # reverse the selected segment
+                    new_order = (
+                        order[:i]
+                        + order[i:j + 1][::-1]
+                        + order[j + 1:]
+                    )
+                
+                # check if new route is better. ex if original route cost 60 and reversed cost 50 then update new route
+                new_cost = tour_cost(new_order, dist)
+
+                if new_cost < best_cost:
+                    order = new_cost
+                    best_cost = new_cost
+                    improved = True
+
+    return order, best_cost
+
+# Note: using a greedt approach we make the initial route then use local search to improve it until no other segment reversal redudes the cost
+# better than brute force but might not be optimal
 
 
 # =====================================================================
