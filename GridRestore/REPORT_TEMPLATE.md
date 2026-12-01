@@ -11,7 +11,7 @@ Student B (Parts 4, 5, 6, 7): Steven Price
 Why we chose this project : We chose GridRestore it shows how algoritms can be applied to real world problems, like restoring power after a windstorm. This project helped us by looking at how different algoritms can improve resource allocation, route planning and decision making.
 
 2. Links
-Live app (Streamlit Community Cloud): https://
+Live app (Streamlit Community Cloud): https://cpsc335finalproject-ae8edpgkrtumu4yc4zsvdz.streamlit.app/
 GitHub repository: https://github.com/ihuegi/CPSC335FinalProject
 
 4. Self-check result
