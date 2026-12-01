@@ -56,9 +56,15 @@ DP beats greedy here because greedy picks outages one at a time by points per ho
 
 Up to how many stops does brute force finish in under 5 seconds on your laptop?
 
+- Brute force was able to calc the exact solution for 9 stops, evaluating all 362,880 possible permuatations. Nine stops is also max allowed for brute force in our application.
+
 In one example, how far was the heuristic from the exact answer?
 
+- Using 9 stops, brute force returned a coute cose of 91 mins, while the heuristic returned a route cost of 106 mins. The heuristic was 15 mins longer then the optimal solution, which was abt 16.48% worse.
+
 In 2-3 sentences: why can't we use brute force for 50 stops?
+
+- Brute force is not practical for 50 stops because the number of possible routes grows factorially as more stops are added. With 50 the algo would have to evaulate at 50! which would take a lot of time. The heuristic is a faster alternative but doesnt always gurantee an optimal solution. 
 
 8. Limitations
 
@@ -72,6 +78,6 @@ In 2-3 sentences: why can't we use brute force for 50 stops?
 
 9. Contributions
 
-Diego: worked on functions 1-3 and also 8. This included hash tables, merge sort, binary search and min heap algoritms. Worked on the string matching and traveling salesman algo too.
+Diego: worked on functions 1-3 and also 8. This included hash tables, merge sort, binary search and min heap algoritms. Worked on the string matching and traveling salesman algo too. I implemented both brute force and heuristic approaches for route optimization and compared their results. I also tested my implementations, and fixed erros on my own functions. For Part 8, the heuristic approach uses nearest neightbor to build the initial route, then the 2-opt to improve the route by reversing segments that reduce the total travel cost. 
 
 Steven: I implemented parts 4 - 7 primarily. I implemented a greedy algorithm that ranks items by value to weight ratio in part 4 that chose the locally best choice. In part 5 I implemented a dynamic programming algorithm to tackle the same problem as in part 4 wherein the goal was to pick the set of outages that earns the most restoration points without going over the shift length similar to the knapsack problem. In part 6 I implemented three graph algorithms, Dijkstra, MST, and BFS to find the shortest routes to each neighborhood from the main substation, find the cheapest set of power lines that keeps every neighborhood connected to the substation, and to find which lines (if cut) would result in cutting off power to a neighborhood. In part 7 I implemented a KMP algorithm to scan incoming customer texts for danger words, so that dangerous outages get higher priority.
