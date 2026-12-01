@@ -235,9 +235,18 @@ def greedy_select(items, capacity):
     Return (chosen_ids, total_value, total_weight), chosen_ids in the order taken.
     Target: O(n log n).
     """
-    raise NotImplementedError("Part 4: greedy_select")
+    ordered = merge_sort(items, key=lambda it: -(it["value"] / it["weight"]))
+    chosen_ids = []
+    total_value = 0
+    total_weight = 0
 
+    for it in ordered:
+        if total_weight + it["weight"] <= capacity:
+            chosen_ids.append(it["id"])
+            total_value += it["value"]
+            total_weight += it["weight"]
 
+    return chosen_ids, total_value, total_weight
 # =====================================================================
 # PART 5 - Dynamic programming: 0/1 knapsack                (Weeks 6-7)
 # =====================================================================
@@ -253,7 +262,33 @@ def dp_select(items, capacity):
     Return (chosen_ids, total_value, total_weight). chosen_ids in the same order
     as the items list. Target: O(n * capacity) time.
     """
-    raise NotImplementedError("Part 5: dp_select")
+    n = len(items)
+
+    #best[i][c] = the best value only using the first i items with capacity c
+    best = [[0]*(capacity + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        w = items[i - 1]["weight"]
+        v = items[i - 1]["value"]
+        for c in range(capacity + 1):
+            best[i][c] = best[i -1][c]
+            if w <= c:
+                take = best[i - 1][c - w] + v
+                if take > best[i][c]:
+                    best[i][c] = take
+
+    chosen = []
+    c = capacity
+    for i in range(n, 0 , -1):
+        if best[i][c] != best[i - 1][c]:
+            chosen.append(i - 1)
+            c -= items[i - 1]["weight"]
+    chosen.reverse()
+
+    chosen_ids = [items[i]["id"] for i in chosen]
+    total_value = best[n][capacity]
+    total_weight = sum(items[i]["weight"] for i in chosen)
+
+    return chosen_ids, total_value, total_weight
 
 
 # =====================================================================
@@ -269,7 +304,22 @@ def bfs_reachable(graph, start, blocked_edge=None):
     Return a dict  node -> number of hops from start  for every reachable node
     (start itself has 0). Use collections.deque as the queue. Target: O(V + E).
     """
-    raise NotImplementedError("Part 6: bfs_reachable")
+    hops = {start: 0}
+    queue = deque([start])
+
+    while queue:
+        u = queue.popleft()
+        for v, _w in graph.get(u, []):
+            if blocked_edge is not None and (
+                (u == blocked_edge[0] and v == blocked_edge[1])
+                or (u == blocked_edge[1] and v == blocked_edge[0])
+            ):
+                continue
+            if v not in hops:
+                hops[v] = hops[u] + 1
+                queue.append(v)
+
+    return hops
 
 
 def dijkstra(graph, start):
@@ -280,7 +330,27 @@ def dijkstra(graph, start):
       prev[node] : the node just before it on that path (prev[start] = None)
     Only reachable nodes appear in dist and prev. Target: O((V + E) log V).
     """
-    raise NotImplementedError("Part 6: dijkstra")
+    dist  = {start: 0}
+    prev = {start: None}
+    done = set()
+    heap = MinHeap()
+    heap.push(0, start)
+
+    while len(heap) > 0:
+        d, u = heap.pop()
+
+        if u in done:
+            continue
+        done.add(u)
+
+        for v, w in graph.get(u, []):
+            nd = d + w
+            if v not in dist or nd < dist[v]:
+                dist[v] = nd
+                prev[v] = u
+                heap.push(nd, v)
+
+    return dist, prev
 
 
 def path_to(prev, target):
@@ -305,9 +375,39 @@ def mst_kruskal(nodes, edges):
     in different components. Return (tree_edges, total_cost), tree_edges as
     (u, v, cost) in the order added. Target: O(E log E).
     """
-    raise NotImplementedError("Part 6: mst_kruskal")
+    parent = {node: node for node in nodes}
+    rank  = {node: 0 for node in nodes}
 
+    def find(x):
+        root = x
+        while parent[root] != root:
+            root = parent[root]
+        while parent[x] != root:
+            parent[x], x = root, parent[x]
+        return root
 
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra == rb:
+            return False
+        # union by rank
+        if rank[ra] < rank[rb]:
+            ra, rb = rb, ra
+        parent[rb] = ra
+        if rank[ra] == rank[rb]:
+            rank[ra] += 1
+        return True
+
+    sorted_edges = merge_sort(edges, key=lambda e: e[2])
+    tree_edges = []
+    total_cost = 0
+
+    for u, v, cost in sorted_edges:
+        if union(u, v):
+            tree_edges.append((u, v, cost))
+            total_cost += cost
+
+    return tree_edges, total_cost
 # =====================================================================
 # PART 7 - String matching                                     (Week 12)
 # =====================================================================
@@ -321,7 +421,34 @@ def kmp_search(text, pattern):
     2) scan the text once, never moving backwards in the text
     Target: O(n + m).  Do not use str.find, str.index, `in` on strings, or re.
     """
-    raise NotImplementedError("Part 7: kmp_search")
+    m = len(pattern)
+    n = len(text)
+
+    if m == 0 or m > n:
+        return []
+
+    # failure table: fail[i] = the longest proper prefix of pattern[:i+2] that is also a suffix of it
+    fail = [0] * m
+    k = 0
+    for i in range(1, m):
+        while k > 0 and pattern[i] != pattern[k]:
+            k = fail[k - 1]
+        if pattern[i] == pattern[k]:
+            k += 1
+        fail[i] = k
+    #scan the text once
+    matches = []
+    k = 0
+    for i in range(n):
+        while k > 0 and text[i] != pattern[k]:
+            k = fail[k - 1]
+        if text[i] == pattern[k]:
+            k += 1
+        if k == m:
+            matches.append(i - m + 1)
+            k = fail[k - 1] # keep going so overlapping matches are found
+
+    return matches
 
 
 # =====================================================================
